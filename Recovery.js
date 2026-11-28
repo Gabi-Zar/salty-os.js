@@ -35,6 +35,7 @@ class Recovery {
      *          TODO: Find a better way to detect the model (Numworks' private API ?)
      *
      * @return  "0110" for an unmodified n0110 (512K advertized internal).
+     *          "0115" for an unmodified n0115 (based on PCB version).
      *          "0100" for unmodified n0100 (1M internal).
      *          "????" for something unknown (Other internal sizes).
      */
@@ -48,8 +49,8 @@ class Recovery {
         }
 
         if (internal_size === 0x80000) {
-            // Read PCB version in OTP to determine PCB version
-            console.log(this.pcb_version);
+            // Use PCB version to determine whether the calculator is an N0110
+            // or an N0115
             if (this.pcb_version == "00.00" || this.pcb_version == "03.43") {
                 return "0110";
             } else {

@@ -20,6 +20,7 @@ class Recovery {
         this.transferSize = 2048;
         this.manifestationTolerant = false;
         this.autoconnectId = null;
+        this.pcb_version = "NA.NA";
     }
 
     /**
@@ -47,7 +48,13 @@ class Recovery {
         }
 
         if (internal_size === 0x80000) {
-            return "0110";
+            // Read PCB version in OTP to determine PCB version
+            console.log(this.pcb_version);
+            if (this.pcb_version == "00.00" || this.pcb_version == "03.43") {
+                return "0110";
+            } else {
+                return "0115";
+            }
         } else if (internal_size === 0x100000) {
             return "0100";
         } else {
@@ -177,6 +184,9 @@ class Recovery {
         device.logError = console.error;
         device.logProgress = console.log;
 
+        // Read the PCB version (which can't be read in synchronous getModel())
+        this.pcb_version = await this.__readPCBVersion(await device);
+
         return device;
     }
 
@@ -270,7 +280,7 @@ class Recovery {
      * @param   address     Storage address
      * @param   size        Storage size.
      *
-     * @return  The sotrage, as a Blob.
+     * @return  The storage, as a Blob.
      */
     async __retreiveStorage(address, size) {
         this.device.startAddress = address;
@@ -286,6 +296,36 @@ class Recovery {
     async __flashStorage(address, data) {
         this.device.startAddress = address;
         await this.device.do_download(this.transferSize, data, false);
+    }
+
+    /**
+     * Retrieve PCB version from OTP.
+     *
+     * @param   device      The device object to read the PCB version from
+     *
+     * @return pcb_version   Version formatted as xx.yy.
+     */
+    async __readPCBVersion(device) {
+        device.startAddress = 0x1FF07800;
+        const blob = await device.do_upload(this.transferSize, 4 + 8);
+        const dv = new DataView(await blob.arrayBuffer());
+
+        const raw_version = dv.getUint32(0, true);
+
+        // Bitwise not, as uint
+        let version = (~raw_version) >>> 0;
+
+        if (version === 0xFFFFFFFF) {
+            version = 0;
+        }
+
+        if (version >= 10000) {
+            throw new Error(`Invalid PCB version: ${version}`);
+        }
+
+        const digits = String(version).padStart(4, '0');
+
+        return `${digits.slice(0, 2)}.${digits.slice(2, 4)}`;
     }
 
     onUnexpectedDisconnect(event, callback) {

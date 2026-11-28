@@ -73,7 +73,9 @@ class Recovery {
         // This is needed because the STM32F73x bootloader starts in dfuERROR status,
         // for a weird reason that I spend hours figuring out, but didn't find.
         // Better to not think about it.
-        await this.device.clearStatus();
+        // Reading PCB version is already clearing the flag, and clearing it
+        // twice cause issues, disabling it for now.
+        // await this.device.clearStatus();
         await this.device.do_download(this.transferSize, buffer, true);
     }
 

@@ -610,7 +610,8 @@ class Numworks {
                 userlandName = "B";
             }
             data["slot"]["name"] = userlandName ?? data["slot"]["kernelName"];
-            if(this.dfuInterfaceCount < 2) data["slot"]["name"] = "Bootloader";
+            if (this.dfuInterfaceCount < 2) data["slot"]["name"] = "Bootloader";
+            if (userlandName === undefined && data["slot"]["kernelName"] === undefined) data["slot"]["name"] = "Bootloader";
         }
         return data;
     }

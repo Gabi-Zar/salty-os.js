@@ -188,6 +188,10 @@ await calculator.installStorage(storage, function() {
 });
 ```
 
+#### Rebooting the calculator
+
+`await calculator.reboot()` resets the calculator, which then disconnects (see `onUnexpectedDisconnect`). `crash()` also resets it by reading a forbidden address, but this does not work on every calculator and version.
+
 #### Flashing an update
 
 The methods `flashInternal` and `flashExternal` can be used to flash an update. They write to the internal and the external flash, respectively. Not that the external flash is not available on a N0100.

@@ -898,6 +898,24 @@ class Numworks {
     }
 
     /**
+     * Reboot the calculator, the way the official upgrade page does it:
+     * leave DFU at the start of the internal flash, which makes the calculator reset.
+     * Works even where crash() does not, as it does not rely on a forbidden read.
+     *
+     * @throw   Error       If the calculator refused to leave DFU.
+     */
+    async reboot() {
+        await this.device.dfuseCommand(DFUse.SET_ADDRESS, 0x08000000, 4);
+        await this.device.download(new ArrayBuffer(), 2);
+
+        try {
+            await this.device.poll_until(state => state === DFU.dfuMANIFEST);
+        } catch {
+            // The calculator disconnects while resetting
+        }
+    }
+
+    /**
      * Write the username of a slot in the flash.
      * Only works with slots having a username page (Epsilon 22+).
      *

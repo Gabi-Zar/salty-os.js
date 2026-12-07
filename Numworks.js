@@ -898,6 +898,27 @@ class Numworks {
     }
 
     /**
+     * Prepare the reading of the flash after a write or an erase: reopen the connection without
+     * unplugging the calculator, like a page reload does, and read a large unrelated area of the flash.
+     * Otherwise the calculator can keep returning outdated contents (headers still looking invalid, or
+     * erased data still there), even after reconnecting, until it is restarted.
+     * Call this before getPlatformInfo().
+     */
+    async reconnect() {
+        const device = this.device;
+        await device.close();
+        this.device = await this.__autoConnectDevice(device);
+
+        // The outdated data are most likely served from a cache of the calculator, reading a lot of other data pushes them out
+        try {
+            this.device.startAddress = 0x90700000;
+            await this.device.do_upload(this.transferSize, 0x20000);
+        } catch (error) {
+            console.warn("Unable to read the flash to refresh the cache", error);
+        }
+    }
+
+    /**
      * Reboot the calculator, the way the official upgrade page does it:
      * leave DFU at the start of the internal flash, which makes the calculator reset.
      * Works even where crash() does not, as it does not rely on a forbidden read.

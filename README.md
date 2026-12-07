@@ -188,6 +188,10 @@ await calculator.installStorage(storage, function() {
 });
 ```
 
+#### Reading the calculator after a flash or an erase
+
+Call `await calculator.reconnect()` before `getPlatformInfo()`: it reopens the USB connection (without unplugging the calculator) and reads a large area of the flash. Otherwise the calculator can keep returning outdated contents of a freshly flashed or erased slot until it is restarted.
+
 #### Rebooting the calculator
 
 `await calculator.reboot()` resets the calculator, which then disconnects (see `onUnexpectedDisconnect`). `crash()` also resets it by reading a forbidden address, but this does not work on every calculator and version.
